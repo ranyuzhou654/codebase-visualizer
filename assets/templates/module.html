@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}{{ module.name }}{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumbs">
+  <a href="{{ path_prefix }}index.html">Overview</a> /
+  <span>Modules</span> /
+  <span class="current">{{ module.name }}</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<article class="module-page">
+
+  <header class="page-header">
+    <div class="kicker">Module</div>
+    <h1>{{ module.name }}</h1>
+    <p class="filepath-banner"><code>{{ module.path }}</code></p>
+    <p class="lede">{{ module.purpose | crossref | safe }}</p>
+  </header>
+
+  {% if module.notes %}
+  <div class="callout">
+    <span class="callout-label">Note</span>
+    <span>{{ module.notes | crossref | safe }}</span>
+  </div>
+  {% endif %}
+
+  <div class="module-grid">
+    <section>
+      <h2 class="section-label">Public API</h2>
+      {% if module.public_api %}
+      <ul class="api-list">
+        {% for item in module.public_api %}
+        <li>
+          <span class="api-kind api-kind--{{ item.kind }}">{{ item.kind }}</span>
+          <code class="api-name">{{ item.name }}</code>
+          <span class="api-summary">{{ item.summary | crossref | safe }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="empty">No public API recorded.</p>{% endif %}
+    </section>
+
+    <section>
+      <h2 class="section-label">Key files</h2>
+      {% if module.key_files %}
+      <ul class="file-list">
+        {% for f in module.key_files %}<li><code>{{ f }}</code></li>{% endfor %}
+      </ul>
+      {% else %}<p class="empty">No key files listed.</p>{% endif %}
+    </section>
+  </div>
+
+  <section class="dependencies-section">
+    <h2 class="section-label">Dependencies</h2>
+    <div class="dep-columns">
+      <div>
+        <h3 class="dep-label">This module depends on</h3>
+        {% if outgoing %}
+        <ul class="dep-list">
+          {% for d in outgoing %}
+          <li>
+            <span class="dep-arrow">→</span>
+            <a href="{{ d.to }}.html"><code>{{ d.to }}</code></a>
+            <span class="dep-kind">({{ d.kind }})</span>
+            {% if d.note %}<div class="dep-note">{{ d.note }}</div>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}<p class="empty">No outgoing dependencies.</p>{% endif %}
+      </div>
+      <div>
+        <h3 class="dep-label">Depended on by</h3>
+        {% if incoming %}
+        <ul class="dep-list">
+          {% for d in incoming %}
+          <li>
+            <span class="dep-arrow">←</span>
+            <a href="{{ d.from }}.html"><code>{{ d.from }}</code></a>
+            <span class="dep-kind">({{ d.kind }})</span>
+            {% if d.note %}<div class="dep-note">{{ d.note }}</div>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}<p class="empty">Nothing depends on this module.</p>{% endif %}
+      </div>
+    </div>
+  </section>
+
+  {% if module_endpoints %}
+  <section>
+    <h2 class="section-label">Endpoints in this module</h2>
+    <ul class="endpoint-list">
+      {% for e in module_endpoints %}
+      <li>
+        <a href="{{ path_prefix }}apis/{{ e.id | slugify }}.html">
+          <span class="method method--{{ e.method | lower }}">{{ e.method }}</span>
+          <code class="endpoint-path">{{ e.path }}</code>
+          <span class="endpoint-summary">{{ e.summary }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if module_functions %}
+  <section>
+    <h2 class="section-label">Functions in this module</h2>
+    <ul class="function-list">
+      {% for fn in module_functions %}
+      <li>
+        <a href="{{ path_prefix }}functions/{{ fn.id | slugify }}.html">
+          <code class="function-name">{{ fn.name }}</code>
+          <span class="function-summary">{{ fn.summary }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+</article>
+{% endblock %}

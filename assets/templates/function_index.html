@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Functions{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumbs">
+  <a href="{{ path_prefix }}index.html">Overview</a> /
+  <span class="current">Functions</span>
+</nav>
+{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<article class="function-index-page">
+
+  <header class="page-header">
+    <div class="kicker">Functions</div>
+    <h1>Function index</h1>
+    <p class="lede">{{ functions | length }} indexed functions. Drag nodes in the graph; click to highlight; search to focus.</p>
+  </header>
+
+  <section class="call-graph-section">
+    <h2 class="section-label">Call graph</h2>
+    <div class="graph-controls">
+      <input id="graph-search" type="search" placeholder="Highlight functions matching…">
+      <select id="graph-module-filter">
+        <option value="">All modules</option>
+        {% for m in modules %}
+        <option value="{{ m.id }}">{{ m.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div id="call-graph"></div>
+  </section>
+
+  <section>
+    <h2 class="section-label">All functions</h2>
+    <input id="fn-list-filter" type="search" placeholder="Filter list…" class="list-filter">
+    <table class="function-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Module</th>
+          <th>Signature</th>
+          <th>Complexity</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for fn in functions %}
+        <tr data-search="{{ fn.name | lower }} {{ fn.module_id | lower }} {{ fn.summary | lower }}">
+          <td><a href="{{ fn.id | slugify }}.html"><code>{{ fn.name }}</code></a></td>
+          <td><a href="{{ path_prefix }}modules/{{ fn.module_id }}.html"><code>{{ fn.module_id }}</code></a></td>
+          <td><code class="signature">{{ fn.signature }}</code></td>
+          <td><span class="complexity complexity--{{ fn.complexity_hint or 'unknown' }}">{{ fn.complexity_hint or '—' }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+</article>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const FUNCTIONS = {{ functions | tojson }};
+  const CALLS = {{ calls | tojson }};
+  const SLUGIFY = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+</script>
+<script src="{{ path_prefix }}static/graph.js"></script>
+<script>
+  (function() {
+    const filter = document.getElementById('fn-list-filter');
+    const rows = document.querySelectorAll('.function-table tbody tr');
+    filter.addEventListener('input', () => {
+      const q = filter.value.toLowerCase();
+      rows.forEach(r => r.style.display = (!q || r.dataset.search.includes(q)) ? '' : 'none');
+    });
+  })();
+</script>
+{% endblock %}

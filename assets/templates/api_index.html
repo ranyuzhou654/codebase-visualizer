@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}APIs{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumbs">
+  <a href="{{ path_prefix }}index.html">Overview</a> /
+  <span class="current">APIs</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<article class="api-index-page">
+
+  <header class="page-header">
+    <div class="kicker">Endpoints</div>
+    <h1>API surface</h1>
+    <p class="lede">{{ endpoints | length }} endpoints exposed by this service. Filter or search to narrow down.</p>
+  </header>
+
+  <div class="filter-bar">
+    <input id="endpoint-filter" type="search" placeholder="Filter by path or summary…">
+    <div class="method-filters">
+      {% for m in ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] %}
+      <label><input type="checkbox" value="{{ m }}" checked> <span class="method method--{{ m | lower }}">{{ m }}</span></label>
+      {% endfor %}
+    </div>
+  </div>
+
+  <table class="endpoint-table">
+    <thead>
+      <tr>
+        <th>Method</th>
+        <th>Path</th>
+        <th>Summary</th>
+        <th>Auth</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in endpoints %}
+      <tr data-method="{{ e.method }}" data-search="{{ e.path }} {{ e.summary | lower }}">
+        <td><span class="method method--{{ e.method | lower }}">{{ e.method }}</span></td>
+        <td><a href="{{ e.id | slugify }}.html"><code>{{ e.path }}</code></a></td>
+        <td>{{ e.summary }}</td>
+        <td>
+          {% if e.auth_required == true %}<span class="auth-badge auth-required">required</span>
+          {% elif e.auth_required == false %}<span class="auth-badge auth-public">public</span>
+          {% else %}<span class="auth-badge auth-other">{{ e.auth_required }}</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+</article>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function() {
+    const filter = document.getElementById('endpoint-filter');
+    const checks = document.querySelectorAll('.method-filters input');
+    const rows = document.querySelectorAll('.endpoint-table tbody tr');
+    function apply() {
+      const q = filter.value.toLowerCase();
+      const allowed = new Set(Array.from(checks).filter(c => c.checked).map(c => c.value));
+      rows.forEach(r => {
+        const m = r.dataset.method;
+        const s = r.dataset.search;
+        r.style.display = (allowed.has(m) && (!q || s.includes(q))) ? '' : 'none';
+      });
+    }
+    filter.addEventListener('input', apply);
+    checks.forEach(c => c.addEventListener('change', apply));
+  })();
+</script>
+{% endblock %}

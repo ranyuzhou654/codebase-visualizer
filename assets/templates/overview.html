@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }}{% endblock %}
+
+{% block content %}
+<article class="overview">
+
+  <header class="page-header overview-header">
+    <div class="kicker">Codebase Atlas</div>
+    <h1 class="display-title">{{ project.name }}</h1>
+    <p class="lede">{{ project.summary | crossref | safe }}</p>
+  </header>
+
+  <section class="stat-row">
+    <div class="stat"><span class="stat-num">{{ module_count }}</span><span class="stat-label">modules</span></div>
+    <div class="stat"><span class="stat-num">{{ endpoint_count }}</span><span class="stat-label">endpoints</span></div>
+    <div class="stat"><span class="stat-num">{{ flow_count }}</span><span class="stat-label">flows</span></div>
+    <div class="stat"><span class="stat-num">{{ function_count }}</span><span class="stat-label">functions</span></div>
+    <div class="stat"><span class="stat-num">{{ '{:,}'.format(scan.suggested_strategy.total_loc) }}</span><span class="stat-label">lines of code</span></div>
+  </section>
+
+  {% if tech_stack %}
+  <section class="tech-stack">
+    <h2 class="section-label">Stack</h2>
+    <ul class="tag-list">
+      {% for t in tech_stack %}<li>{{ t }}</li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <section class="architecture-section">
+    <h2 class="section-label">Architecture</h2>
+    <p class="section-desc">Click a node to drill into that module.</p>
+    <div class="mermaid-frame">
+      <pre class="mermaid">{{ arch_mermaid }}</pre>
+    </div>
+    <ul class="legend">
+      <li><span class="legend-line legend-line--solid"></span> imports</li>
+      <li><span class="legend-line legend-line--heavy"></span> calls</li>
+      <li><span class="legend-line legend-line--dashed"></span> inherits</li>
+      <li><span class="legend-line legend-line--dot"></span> uses data from</li>
+    </ul>
+  </section>
+
+  {% if entry_points %}
+  <section class="entry-points">
+    <h2 class="section-label">Entry points</h2>
+    <ul class="entry-list">
+      {% for ep in entry_points %}
+      <li>
+        <code class="filepath">{{ ep.file }}</code>
+        <span class="entry-desc">{{ ep.description }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <section class="modules-grid-section">
+    <h2 class="section-label">Modules</h2>
+    <div class="modules-grid">
+      {% for m in modules %}
+      <a class="module-card" href="modules/{{ m.id }}.html">
+        <div class="module-card-name">{{ m.name }}</div>
+        <div class="module-card-path"><code>{{ m.path }}</code></div>
+        <div class="module-card-purpose">{{ m.purpose | crossref | safe }}</div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+</article>
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}{{ endpoint.method }} {{ endpoint.path }}{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumbs">
+  <a href="{{ path_prefix }}index.html">Overview</a> /
+  <a href="index.html">APIs</a> /
+  <span class="current">{{ endpoint.path }}</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<article class="endpoint-page">
+
+  <header class="page-header endpoint-header">
+    <div class="endpoint-line">
+      <span class="method method--{{ endpoint.method | lower }} method--large">{{ endpoint.method }}</span>
+      <code class="endpoint-path-display">{{ endpoint.path }}</code>
+    </div>
+    <p class="lede">{{ endpoint.summary | crossref | safe }}</p>
+    {% if endpoint.description %}<div class="long-desc">{{ endpoint.description | crossref | safe }}</div>{% endif %}
+  </header>
+
+  <div class="endpoint-meta">
+    <div class="meta-item">
+      <span class="meta-label">Handler</span>
+      <code class="meta-value">{{ endpoint.handler }}</code>
+    </div>
+    {% if endpoint.module_id %}
+    <div class="meta-item">
+      <span class="meta-label">Module</span>
+      <a class="meta-value" href="{{ path_prefix }}modules/{{ endpoint.module_id }}.html"><code>{{ endpoint.module_id }}</code></a>
+    </div>
+    {% endif %}
+    <div class="meta-item">
+      <span class="meta-label">Auth</span>
+      {% if endpoint.auth_required == true %}<span class="auth-badge auth-required">required</span>
+      {% elif endpoint.auth_required == false %}<span class="auth-badge auth-public">public</span>
+      {% else %}<span class="auth-badge auth-other">{{ endpoint.auth_required }}</span>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if endpoint.params %}
+  <section>
+    <h2 class="section-label">Parameters</h2>
+    <table class="params-table">
+      <thead><tr><th>Name</th><th>In</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        {% for p in endpoint.params %}
+        <tr>
+          <td><code>{{ p.name }}</code></td>
+          <td><span class="param-in">{{ p.in }}</span></td>
+          <td><code class="param-type">{{ p.type }}</code></td>
+          <td>{{ '✓' if p.required else '—' }}</td>
+          <td>{{ p.description }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
+
+  <div class="shape-grid">
+    {% if endpoint.request_body_shape and endpoint.request_body_shape != 'none' %}
+    <section>
+      <h2 class="section-label">Request body</h2>
+      <pre class="shape-block"><code>{{ endpoint.request_body_shape }}</code></pre>
+    </section>
+    {% endif %}
+    {% if endpoint.response_shape %}
+    <section>
+      <h2 class="section-label">Response shape</h2>
+      <pre class="shape-block"><code>{{ endpoint.response_shape }}</code></pre>
+    </section>
+    {% endif %}
+  </div>
+
+  {% if endpoint.status_codes %}
+  <section>
+    <h2 class="section-label">Status codes</h2>
+    <ul class="status-list">
+      {% for s in endpoint.status_codes %}
+      <li>
+        <span class="status-code status-code--{{ (s.code // 100) }}xx">{{ s.code }}</span>
+        <span>{{ s.description }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if endpoint.internal_calls %}
+  <section class="internal-calls">
+    <h2 class="section-label">Internal call chain</h2>
+    <p class="section-desc">What this endpoint invokes inside the codebase. Follow these to understand its behavior.</p>
+    <ol class="call-chain">
+      {% for c in endpoint.internal_calls %}
+      <li>
+        <a href="{{ path_prefix }}functions/{{ c.function_id | slugify }}.html">
+          <code class="callee">{{ c.function_id }}</code>
+        </a>
+        <span class="call-purpose">{{ c.purpose }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+
+  {% if endpoint.side_effects %}
+  <section>
+    <h2 class="section-label">Side effects</h2>
+    <ul class="side-effects-list">
+      {% for s in endpoint.side_effects %}<li>{{ s }}</li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if endpoint.notes %}
+  <div class="callout">
+    <span class="callout-label">Note</span>
+    <span>{{ endpoint.notes | crossref | safe }}</span>
+  </div>
+  {% endif %}
+
+</article>
+{% endblock %}
