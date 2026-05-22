@@ -3,8 +3,8 @@
 scan_repo.py — Phase 1 of codebase-visualizer.
 
 Walks a repository, classifies files, detects backend frameworks, identifies
-entry-point candidates, and produces a repo-scan.json. The output gives Claude
-a map of the territory before Phase 2 (understanding) begins.
+entry-point candidates, and produces a repo-scan.json. The output gives the
+analyzing agent a map of the territory before Phase 2 (understanding) begins.
 
 Usage:
     python scan_repo.py <repo-path> [--out PATH]

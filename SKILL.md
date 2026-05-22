@@ -9,7 +9,7 @@ Turns a backend code repository into an interactive multi-page HTML documentatio
 
 ## What this skill produces
 
-A static site at `/mnt/user-data/outputs/<repo-name>-docs/` with these pages:
+A static site at `<output-root>/<repo-name>-docs/` with these pages. Use the host environment's preferred output directory when one exists, such as `/mnt/user-data/outputs/` in hosted runtimes.
 
 - **Overview** (`index.html`) — high-level architecture diagram, module list, tech stack, entry points
 - **Modules** (`modules/<name>.html`) — one page per significant module: purpose, exported functions, dependencies, dependents
@@ -22,16 +22,23 @@ All pages share a sidebar, breadcrumbs, and cross-links. Click a function name a
 
 ## The workflow — four phases
 
-The job is structured as **scan → understand → render → deliver**. Phases 1 and 3 are scripts (deterministic). Phase 2 is where the model does the real cognitive work — reading code and producing structured JSON. Phase 4 is just presenting files.
+The job is structured as **scan → understand → render → deliver**. Phases 1 and 3 are scripts (deterministic). Phase 2 is where the analyzing agent does the real cognitive work — reading code and producing structured JSON. Phase 4 is just presenting files.
 
-Treat the four phase outputs as a contract. As long as the JSON files in phase 2 conform to the schema, the renderer will produce a working site. So: focus the model's effort on *understanding the code well* and *filling the JSON faithfully*, not on writing HTML.
+Treat the four phase outputs as a contract. As long as the JSON files in phase 2 conform to the schema, the renderer will produce a working site. So: focus the agent's effort on *understanding the code well* and *filling the JSON faithfully*, not on writing HTML.
+
+Use a writable working directory for intermediate files. Replace `<repo-name>` with the target repository's directory name.
+
+```bash
+WORKDIR="${TMPDIR:-/tmp}/codebase-visualizer-<repo-name>"
+mkdir -p "$WORKDIR/extraction"
+```
 
 ### Phase 1 — Scan the repo
 
 Run the scan script first. It gives a map of the territory before reading anything in depth.
 
 ```bash
-python /path/to/codebase-visualizer/scripts/scan_repo.py <repo-path> --out /home/claude/repo-scan.json
+python /path/to/codebase-visualizer/scripts/scan_repo.py <repo-path> --out "$WORKDIR/repo-scan.json"
 ```
 
 This produces `repo-scan.json` with:
@@ -46,7 +53,7 @@ Read this file before doing anything else. It tells you (a) what scale you're de
 
 ### Phase 2 — Understand the code, produce four JSONs
 
-This is the heart of the skill. Read the scan, decide on a strategy based on repo size (see "Scale-adaptive strategy" below), then produce four JSON files in `/home/claude/extraction/`:
+This is the heart of the skill. Read the scan, decide on a strategy based on repo size (see "Scale-adaptive strategy" below), then produce four JSON files in `$WORKDIR/extraction/`:
 
 | File | Drives | Schema |
 |---|---|---|
@@ -65,9 +72,9 @@ Once the four JSONs are written, run:
 
 ```bash
 python /path/to/codebase-visualizer/scripts/build_site.py \
-  --extraction-dir /home/claude/extraction \
-  --scan /home/claude/repo-scan.json \
-  --out /mnt/user-data/outputs/<repo-name>-docs
+  --extraction-dir "$WORKDIR/extraction" \
+  --scan "$WORKDIR/repo-scan.json" \
+  --out <output-root>/<repo-name>-docs
 ```
 
 This script reads the JSONs, applies Jinja2 templates, generates all HTML pages, copies static assets (CSS/JS), and builds the Lunr search index. It is **deterministic and self-contained** — do not write HTML by hand.
@@ -81,7 +88,7 @@ If the script reports validation errors against the schema, fix the JSON and re-
 
 ### Phase 4 — Deliver
 
-Use `present_files` to share `<repo-name>-docs/index.html` as the primary file, and offer a short pitch of what the user will find on each page. No long postamble.
+Share or link to `<repo-name>-docs/index.html` as the primary file using the host environment's file-delivery mechanism, and offer a short pitch of what the user will find on each page. No long postamble.
 
 ## Scale-adaptive strategy
 
