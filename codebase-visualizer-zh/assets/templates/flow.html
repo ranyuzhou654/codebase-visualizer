@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}{{ flow.name }}{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumbs">
+  <a href="{{ path_prefix }}index.html">总览</a> /
+  <a href="index.html">流程</a> /
+  <span class="current">{{ flow.name }}</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<article class="flow-page">
+
+  <header class="page-header">
+    <div class="kicker">流程</div>
+    <h1>{{ flow.name }}</h1>
+    <p class="lede">{{ flow.summary | crossref | safe }}</p>
+    <p class="trigger-line">触发：<code>{{ flow.trigger }}</code></p>
+  </header>
+
+  <section>
+    <h2 class="section-label">时序</h2>
+    <div class="mermaid-frame mermaid-frame--seq">
+      <pre class="mermaid">{{ flow_mermaid }}</pre>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="section-label">步骤和源码位置</h2>
+    <ol class="step-list">
+      {% for s in flow.steps %}
+      <li class="step">
+        <div class="step-header">
+          <code class="step-from">{{ s.from }}</code>
+          <span class="step-arrow">→</span>
+          <code class="step-to">{{ s.to }}</code>
+        </div>
+        <div class="step-action">{{ s.action }}</div>
+        {% if s.note %}<div class="step-note">{{ s.note }}</div>{% endif %}
+        {% if s.code_ref %}<div class="step-ref"><code>{{ s.code_ref }}</code></div>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  {% if flow.outcomes %}
+  <section>
+    <h2 class="section-label">结果</h2>
+    <ul class="outcome-list">
+      {% for o in flow.outcomes %}
+      <li>
+        <span class="outcome-condition">{{ o.condition }}</span>
+        <span class="outcome-desc">{{ o.description }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <section class="related-section">
+    <h2 class="section-label">相关内容</h2>
+    <div class="related-columns">
+      {% if flow.related_endpoints %}
+      <div>
+        <h3 class="related-label">端点</h3>
+        <ul>
+          {% for ep in flow.related_endpoints %}
+          <li><a href="{{ path_prefix }}apis/{{ ep | slugify }}.html"><code>{{ ep }}</code></a></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      {% if flow.related_modules %}
+      <div>
+        <h3 class="related-label">模块</h3>
+        <ul>
+          {% for m in flow.related_modules %}
+          <li><a href="{{ path_prefix }}modules/{{ m }}.html"><code>{{ m }}</code></a></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+</article>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}{{ fn.name }}{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumbs">
+  <a href="{{ path_prefix }}index.html">总览</a> /
+  <a href="index.html">函数</a> /
+  <span class="current">{{ fn.name }}</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<article class="function-page">
+
+  <header class="page-header">
+    <div class="kicker">函数</div>
+    <h1><code>{{ fn.name }}</code></h1>
+    <pre class="signature-block"><code>{{ fn.signature }}</code></pre>
+    <p class="lede">{{ fn.summary | crossref | safe }}</p>
+  </header>
+
+  <div class="endpoint-meta">
+    <div class="meta-item">
+      <span class="meta-label">模块</span>
+      <a class="meta-value" href="{{ path_prefix }}modules/{{ fn.module_id }}.html"><code>{{ fn.module_id }}</code></a>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">位置</span>
+      <code class="meta-value">{{ fn.file }}:{{ fn.line }}</code>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">可见性</span>
+      <span class="meta-value">{{ '公开' if fn.is_public else '内部' }}</span>
+    </div>
+    {% if fn.complexity_hint %}
+    <div class="meta-item">
+      <span class="meta-label">复杂度</span>
+      <span class="complexity complexity--{{ fn.complexity_hint }}">{{ fn.complexity_hint }}</span>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="calls-grid">
+    <section>
+      <h2 class="section-label">调用（向外）</h2>
+      {% if outgoing_calls %}
+      <ul class="call-list">
+        {% for c in outgoing_calls %}
+        <li>
+          <span class="call-arrow">→</span>
+          <a href="{{ c.to_id | slugify }}.html"><code>{{ c.to_id }}</code></a>
+          {% if c.note %}<span class="call-note">{{ c.note }}</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="empty">没有追踪到向外调用。</p>{% endif %}
+    </section>
+
+    <section>
+      <h2 class="section-label">被谁调用（向内）</h2>
+      {% if incoming_calls %}
+      <ul class="call-list">
+        {% for c in incoming_calls %}
+        <li>
+          <span class="call-arrow">←</span>
+          <a href="{{ c.from_id | slugify }}.html"><code>{{ c.from_id }}</code></a>
+          {% if c.note %}<span class="call-note">{{ c.note }}</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="empty">没有被已追踪函数调用。</p>{% endif %}
+    </section>
+  </div>
+
+</article>
+{% endblock %}

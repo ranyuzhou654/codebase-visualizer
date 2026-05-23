@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}API{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumbs">
+  <a href="{{ path_prefix }}index.html">总览</a> /
+  <span class="current">API</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<article class="api-index-page">
+
+  <header class="page-header">
+    <div class="kicker">端点</div>
+    <h1>API 面</h1>
+    <p class="lede">此服务暴露 {{ endpoints | length }} 个端点。可用过滤或搜索缩小范围。</p>
+  </header>
+
+  <div class="filter-bar">
+    <input id="endpoint-filter" type="search" placeholder="按路径或摘要过滤…">
+    <div class="method-filters">
+      {% for m in ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] %}
+      <label><input type="checkbox" value="{{ m }}" checked> <span class="method method--{{ m | lower }}">{{ m }}</span></label>
+      {% endfor %}
+    </div>
+  </div>
+
+  <table class="endpoint-table">
+    <thead>
+      <tr>
+        <th>方法</th>
+        <th>路径</th>
+        <th>摘要</th>
+        <th>认证</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in endpoints %}
+      <tr data-method="{{ e.method }}" data-search="{{ e.path }} {{ e.summary | lower }}">
+        <td><span class="method method--{{ e.method | lower }}">{{ e.method }}</span></td>
+        <td><a href="{{ e.id | slugify }}.html"><code>{{ e.path }}</code></a></td>
+        <td>{{ e.summary }}</td>
+        <td>
+          {% if e.auth_required == true %}<span class="auth-badge auth-required">需要</span>
+          {% elif e.auth_required == false %}<span class="auth-badge auth-public">公开</span>
+          {% else %}<span class="auth-badge auth-other">{{ e.auth_required }}</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+</article>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function() {
+    const filter = document.getElementById('endpoint-filter');
+    const checks = document.querySelectorAll('.method-filters input');
+    const rows = document.querySelectorAll('.endpoint-table tbody tr');
+    function apply() {
+      const q = filter.value.toLowerCase();
+      const allowed = new Set(Array.from(checks).filter(c => c.checked).map(c => c.value));
+      rows.forEach(r => {
+        const m = r.dataset.method;
+        const s = r.dataset.search;
+        r.style.display = (allowed.has(m) && (!q || s.includes(q))) ? '' : 'none';
+      });
+    }
+    filter.addEventListener('input', apply);
+    checks.forEach(c => c.addEventListener('change', apply));
+  })();
+</script>
+{% endblock %}

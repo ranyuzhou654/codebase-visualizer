@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}业务流程{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumbs">
+  <a href="{{ path_prefix }}index.html">总览</a> /
+  <span class="current">流程</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<article>
+  <header class="page-header">
+    <div class="kicker">流程</div>
+    <h1>业务流程</h1>
+    <p class="lede">跨模块的端到端场景。打开任一流程可查看时序。</p>
+  </header>
+
+  {% if flows %}
+  <div class="flow-grid">
+    {% for f in flows %}
+    <a class="flow-card" href="{{ f.id }}.html">
+      <div class="flow-card-name">{{ f.name }}</div>
+      <div class="flow-card-trigger"><code>{{ f.trigger }}</code></div>
+      <div class="flow-card-summary">{{ f.summary | crossref | safe }}</div>
+      <div class="flow-card-stats">{{ f.steps | length }} 步 · {{ f.actors | length }} 个参与方</div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty">未记录流程。这可能是一个简单 CRUD 服务，没有明显跨模块时序。</p>
+  {% endif %}
+</article>
+{% endblock %}

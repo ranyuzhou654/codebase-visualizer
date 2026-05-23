@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}函数{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumbs">
+  <a href="{{ path_prefix }}index.html">总览</a> /
+  <span class="current">函数</span>
+</nav>
+{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<article class="function-index-page">
+
+  <header class="page-header">
+    <div class="kicker">函数</div>
+    <h1>函数索引</h1>
+    <p class="lede">已索引 {{ functions | length }} 个函数。可拖拽图中节点，点击高亮，搜索聚焦。</p>
+  </header>
+
+  <section class="call-graph-section">
+    <h2 class="section-label">调用图</h2>
+    <div class="graph-controls">
+      <input id="graph-search" type="search" placeholder="高亮匹配函数…">
+      <select id="graph-module-filter">
+        <option value="">全部模块</option>
+        {% for m in modules %}
+        <option value="{{ m.id }}">{{ m.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div id="call-graph"></div>
+  </section>
+
+  <section>
+    <h2 class="section-label">全部函数</h2>
+    <input id="fn-list-filter" type="search" placeholder="过滤列表…" class="list-filter">
+    <table class="function-table">
+      <thead>
+        <tr>
+          <th>名称</th>
+          <th>模块</th>
+          <th>签名</th>
+          <th>复杂度</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for fn in functions %}
+        <tr data-search="{{ fn.name | lower }} {{ fn.module_id | lower }} {{ fn.summary | lower }}">
+          <td><a href="{{ fn.id | slugify }}.html"><code>{{ fn.name }}</code></a></td>
+          <td><a href="{{ path_prefix }}modules/{{ fn.module_id }}.html"><code>{{ fn.module_id }}</code></a></td>
+          <td><code class="signature">{{ fn.signature }}</code></td>
+          <td><span class="complexity complexity--{{ fn.complexity_hint or 'unknown' }}">{{ fn.complexity_hint or '—' }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+</article>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const FUNCTIONS = {{ functions | tojson }};
+  const CALLS = {{ calls | tojson }};
+  const SLUGIFY = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+</script>
+<script src="{{ path_prefix }}static/graph.js"></script>
+<script>
+  (function() {
+    const filter = document.getElementById('fn-list-filter');
+    const rows = document.querySelectorAll('.function-table tbody tr');
+    filter.addEventListener('input', () => {
+      const q = filter.value.toLowerCase();
+      rows.forEach(r => r.style.display = (!q || r.dataset.search.includes(q)) ? '' : 'none');
+    });
+  })();
+</script>
+{% endblock %}
