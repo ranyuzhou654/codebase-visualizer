@@ -123,13 +123,13 @@ python -m pip install jinja2 --break-system-packages
 
 把这个仓库 clone 到 Codex skills 目录。
 
-把 `<owner>` 替换为实际托管该仓库的 GitHub 账号或组织名。
+这个仓库托管在 `ranyuzhou654` 账号下。
 
 ```bash
 export CODEX_HOME="${CODEX_HOME:-$HOME/.codex}"
 mkdir -p "$CODEX_HOME/skills"
 
-git clone https://github.com/<owner>/codebase-visualizer.git \
+git clone https://github.com/ranyuzhou654/codebase-visualizer.git \
   "$CODEX_HOME/skills/codebase-visualizer"
 ```
 
@@ -154,7 +154,7 @@ ln -s /absolute/path/to/codebase-visualizer \
 如果你的 Codex 环境支持从 GitHub 仓库安装 skill，可以直接要求 Codex 安装：
 
 ```text
-Install the skill from <owner>/codebase-visualizer
+Install the skill from ranyuzhou654/codebase-visualizer
 ```
 
 安装后确认目录中包含：
@@ -440,4 +440,4 @@ python scripts/build_site.py \
 
 ## 许可证
 
-当前仓库还没有包含 license 文件。如果你希望其他人能在明确条款下使用、复制或修改这个 skill，请在发布前添加 `LICENSE`。
+当前仓库尚未声明许可证。在添加 `LICENSE` 文件之前，代码和内置资源应视为未授权复用。如果你希望其他人在明确条款下使用、复制、修改或再分发这个 skill，请添加许可证文件。

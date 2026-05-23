@@ -142,13 +142,13 @@ python -m pip install jinja2 --break-system-packages
 
 Clone this repository into your Codex skills directory.
 
-Replace `<owner>` with the GitHub account or organization that hosts this repo.
+This repository is hosted under `ranyuzhou654`.
 
 ```bash
 export CODEX_HOME="${CODEX_HOME:-$HOME/.codex}"
 mkdir -p "$CODEX_HOME/skills"
 
-git clone https://github.com/<owner>/codebase-visualizer.git \
+git clone https://github.com/ranyuzhou654/codebase-visualizer.git \
   "$CODEX_HOME/skills/codebase-visualizer"
 ```
 
@@ -175,7 +175,7 @@ If your Codex environment supports installing skills from GitHub repositories,
 ask Codex to install:
 
 ```text
-Install the skill from <owner>/codebase-visualizer
+Install the skill from ranyuzhou654/codebase-visualizer
 ```
 
 After installation, confirm that the installed folder contains:
@@ -477,5 +477,7 @@ python scripts/build_site.py \
 
 ## License
 
-No license file is currently included. Add a `LICENSE` before publishing if you
-want others to use, copy, or modify this skill under explicit terms.
+No license is currently declared for this repository. Until a `LICENSE` file is
+added, the code and bundled assets should be treated as not licensed for reuse.
+Add a license file if you want others to use, copy, modify, or redistribute this
+skill under explicit terms.
