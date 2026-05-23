@@ -1,5 +1,7 @@
 # Codebase Visualizer
 
+[English](README.md) | [简体中文](README_zh.md)
+
 Codebase Visualizer is a Codex skill that turns a backend repository into an
 interactive multi-page HTML documentation site. It helps a newcomer quickly
 answer:
