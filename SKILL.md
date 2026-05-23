@@ -1,11 +1,19 @@
 ---
 name: codebase-visualizer
-description: Generate a richly interactive multi-page HTML documentation site from a backend code repository, so a newcomer can quickly understand architecture, modules, API endpoints, data flow, and core business logic. Use this skill whenever the user wants to "understand", "explore", "onboard onto", "visualize", "document", or "make sense of" an unfamiliar backend codebase — including phrases like "help me read this repo", "show me how this project works", "generate docs for this code", "visualize this codebase", or when the user uploads/points to a backend project (Flask, FastAPI, Django, Express, Nest, Spring, Gin, etc.) and asks for an overview. Trigger this even if the user does not say the word "visualize" explicitly — any request to understand or onboard onto a backend repo qualifies.
+description: Generate a richly interactive multi-page HTML documentation site from a backend code repository, so a newcomer can quickly understand architecture, modules, API endpoints, data flow, and core business logic. Use this skill whenever the user wants to "understand", "explore", "onboard onto", "visualize", "document", or "make sense of" an unfamiliar backend codebase — including phrases like "help me read this repo", "show me how this project works", "generate docs for this code", "visualize this codebase", or Chinese requests such as "读懂这个仓库", "梳理这个项目", "生成中文代码文档", "中文可视化这个代码库". Trigger this even if the user does not say the word "visualize" explicitly. If the user asks for Chinese output, route to the bundled `codebase-visualizer-zh/` variant.
 ---
 
 # Codebase Visualizer
 
 Turns a backend code repository into an interactive multi-page HTML documentation site. The site is the deliverable: a newcomer should be able to open `index.html` and answer "what is this project, what are its modules, what API does it expose, how does the main business flow work, and where do I look for X" within 30 minutes.
+
+## Language variants
+
+This root skill is the discoverable entry point. The nested `codebase-visualizer-zh/` directory is a bundled Chinese variant, not a separately auto-discovered skill in this layout.
+
+- If the user asks for English or does not specify a language, use this root workflow, scripts, references, and templates.
+- If the user asks for Chinese output, use `codebase-visualizer-zh/SKILL.md` as the workflow guide, `codebase-visualizer-zh/scripts/` for scan/render, `codebase-visualizer-zh/references/` for schema and analysis guidance, and `codebase-visualizer-zh/assets/` for templates/static assets.
+- The JSON contract is identical in both variants; only agent-facing guidance and generated-site language change.
 
 ## What this skill produces
 
