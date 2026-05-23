@@ -440,4 +440,4 @@ python scripts/build_site.py \
 
 ## 许可证
 
-当前仓库尚未声明许可证。在添加 `LICENSE` 文件之前，代码和内置资源应视为未授权复用。如果你希望其他人在明确条款下使用、复制、修改或再分发这个 skill，请添加许可证文件。
+本项目使用 MIT License。详见 [LICENSE](LICENSE)。

@@ -477,7 +477,4 @@ python scripts/build_site.py \
 
 ## License
 
-No license is currently declared for this repository. Until a `LICENSE` file is
-added, the code and bundled assets should be treated as not licensed for reuse.
-Add a license file if you want others to use, copy, modify, or redistribute this
-skill under explicit terms.
+This project is licensed under the MIT License. See [LICENSE](LICENSE).
